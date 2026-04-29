@@ -1,0 +1,22 @@
+experiment_name: v4_final_defense_template
+seed: 7
+output_dir: research_v4/outputs/final_defense
+robustness:
+  adversarial_training:
+    enabled: true
+    curriculum_mode: mixed
+    epsilon: 0.04
+    steps: 2
+    ratio: 0.25
+  temporal_smoothing:
+    strength: 0.08
+  ensemble:
+    enabled: true
+    members:
+      - name: transformer_encoder
+        hidden_dim: 48
+        latent_dim: 12
+        epochs: 2
+        use_sequences: false
+      - name: isolation_forest
+        contamination: 0.08

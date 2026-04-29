@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cyberwarfare-adversarial-robustness"
+version = "0.1.0"
+description = "Experimental platform for adversarial robustness in cyber anomaly detection."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "matplotlib>=3.10.0",
+  "numpy>=2.4.0",
+  "pandas>=3.0.0",
+  "pyarrow>=21.0.0",
+  "pyyaml>=6.0.0",
+  "scikit-learn>=1.8.0",
+  "scipy>=1.17.0",
+  "torch>=2.11.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["cyberwarfare*"]

@@ -1,0 +1,98 @@
+experiment_name: cicids2017_v2
+seed: 7
+output_dir: outputs
+dataset:
+  kind: cicids2017
+  path: data/raw/cicids2017
+  max_rows: 40000
+  test_size: 0.25
+preprocessing:
+  sequence_length: 8
+models:
+  - name: isolation_forest
+    contamination: 0.08
+  - name: one_class_svm
+    nu: 0.08
+  - name: autoencoder
+    hidden_dim: 96
+    latent_dim: 24
+    epochs: 3
+    batch_size: 512
+  - name: variational_autoencoder
+    hidden_dim: 96
+    latent_dim: 24
+    epochs: 3
+    batch_size: 512
+  - name: lstm_autoencoder
+    hidden_dim: 96
+    latent_dim: 24
+    epochs: 2
+    batch_size: 256
+  - name: gru_detector
+    hidden_dim: 96
+    latent_dim: 24
+    epochs: 2
+    batch_size: 256
+  - name: transformer_encoder
+    hidden_dim: 96
+    latent_dim: 24
+    epochs: 2
+    batch_size: 256
+attacks:
+  - name: fgsm
+    epsilon: 0.06
+  - name: pgd
+    epsilon: 0.10
+    steps: 4
+  - name: constrained
+    epsilon: 0.08
+    steps: 4
+  - name: noise_injection
+    noise_std: 0.07
+    burst_scale: 0.10
+  - name: mimicry
+    alpha: 0.60
+    gmm_components: 2
+  - name: black_box
+    strategy: evolutionary
+    queries: 10
+    step_scale: 0.05
+robustness:
+  threat_model:
+    objective: evasion_false_negative
+    knowledge: gray_box
+    capability: network_realistic
+    max_perturbation: 0.20
+    enforce_plausibility: true
+    preserve_functionality: true
+    temporal_only: false
+  adversarial_training:
+    enabled: true
+    curriculum_mode: pgd
+    epsilon: 0.04
+    steps: 2
+    ratio: 0.25
+  feature_hardening:
+    drop_indices: []
+  temporal_smoothing:
+    strength: 0.08
+  ensemble:
+    enabled: true
+    members:
+      - name: autoencoder
+        hidden_dim: 48
+        latent_dim: 12
+        epochs: 2
+      - name: variational_autoencoder
+        hidden_dim: 48
+        latent_dim: 12
+        epochs: 2
+logging:
+  backend: jsonl
+analysis:
+  compare_adversarial_training: true
+  transferability: true
+  feature_sensitivity_top_k: 10
+  transferability_attacks: [pgd, mimicry, black_box]
+  transferability_max_samples: 3000
+  transferability_variants: [standard]

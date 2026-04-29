@@ -1,0 +1,95 @@
+experiment_name: baseline_full_stack
+seed: 7
+output_dir: outputs
+dataset:
+  kind: synthetic_temporal
+  samples: 3600
+  attack_ratio: 0.24
+  base_freq: 1s
+  test_size: 0.25
+preprocessing:
+  window: 30s
+  sequence_length: 10
+models:
+  - name: isolation_forest
+    contamination: 0.05
+  - name: one_class_svm
+    nu: 0.05
+  - name: autoencoder
+    hidden_dim: 64
+    latent_dim: 16
+    epochs: 8
+    batch_size: 128
+  - name: variational_autoencoder
+    hidden_dim: 64
+    latent_dim: 16
+    epochs: 8
+    batch_size: 128
+  - name: lstm_autoencoder
+    hidden_dim: 64
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+  - name: gru_detector
+    hidden_dim: 64
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+  - name: transformer_encoder
+    hidden_dim: 64
+    latent_dim: 16
+    epochs: 6
+    batch_size: 64
+attacks:
+  - name: fgsm
+    epsilon: 0.08
+  - name: pgd
+    epsilon: 0.12
+    steps: 6
+  - name: constrained
+    epsilon: 0.10
+    steps: 5
+  - name: noise_injection
+    noise_std: 0.08
+    burst_scale: 0.12
+  - name: mimicry
+    alpha: 0.65
+    gmm_components: 2
+  - name: black_box
+    strategy: evolutionary
+    queries: 18
+    step_scale: 0.07
+robustness:
+  threat_model:
+    objective: evasion_false_negative
+    knowledge: gray_box
+    capability: network_realistic
+    can_modify_features: [0, 1, 2, 3, 4, 5, 6, 7]
+    preserve_features: []
+    max_perturbation: 0.25
+    enforce_plausibility: true
+    preserve_functionality: true
+    temporal_only: false
+  adversarial_training:
+    enabled: true
+    curriculum_mode: pgd
+    epsilon: 0.05
+    steps: 3
+    ratio: 0.35
+  feature_hardening:
+    drop_indices: [10]
+  temporal_smoothing:
+    strength: 0.12
+  ensemble:
+    enabled: true
+    members:
+      - name: autoencoder
+        hidden_dim: 32
+        latent_dim: 8
+        epochs: 4
+      - name: variational_autoencoder
+        hidden_dim: 32
+        latent_dim: 8
+        epochs: 4
+logging:
+  backend: jsonl
